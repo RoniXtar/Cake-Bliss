@@ -1,87 +1,161 @@
-import { $, money, escapeHTML, addToCart, fetchProducts, initSharedUI } from "./shared.js";
+
+import {
+  $, money, escapeHTML, addToCart,
+  fetchProducts, fetchCategories, initSharedUI
+} from "./shared.js";
 
 let allProducts = [];
+let allCategories = [];
 let currentCategory = "All";
 
-function renderProductCards(list, containerId) {
-  const grid = $(containerId);
+function renderProductCards(list, id) {
+  const grid = $(id);
   if (!grid) return;
 
-  grid.innerHTML = list.length ? list.map(product => `
-    <article class="product">
-      <div class="product-img">
-        <img src="${escapeHTML(product.image)}" alt="${escapeHTML(product.name)}" loading="lazy"
-          onerror="this.onerror=null;this.src='https://placehold.co/600x400/f8e8e8/432b30?text=Cake+Bliss'">
-        <span class="product-tag">${escapeHTML(product.category)}</span>
-      </div>
-      <div class="product-info">
-        <h3>${escapeHTML(product.name)}</h3>
-        <p>${escapeHTML(product.description || "Freshly baked with love.")}</p>
-        <div class="product-bottom">
-          <span class="price">${money(product.price)}</span>
-          <button class="add-btn" type="button" data-add="${escapeHTML(product.id)}">+ Add</button>
+  grid.innerHTML = list.length
+    ? list.map(p => `
+      <article class="product">
+        <div class="product-img">
+          <img
+            src="${escapeHTML(p.image || "")}"
+            alt="${escapeHTML(p.name)}"
+            loading="lazy"
+            onerror="this.onerror=null;this.src='https://placehold.co/600x400/f8e8e8/432b30?text=Cake+Bliss'"
+          >
+          <span class="product-tag">${escapeHTML(p.category)}</span>
         </div>
-      </div>
-    </article>`).join("") : '<div class="empty">No cakes found. Try another search.</div>';
+
+        <div class="product-info">
+          <h3>${escapeHTML(p.name)}</h3>
+          <p>${escapeHTML(p.description || "Freshly baked with love.")}</p>
+
+          <div class="product-bottom">
+            <span class="price">${money(p.price)}</span>
+            <button
+              class="add-btn"
+              type="button"
+              data-add="${escapeHTML(p.id)}"
+            >
+              + Add
+            </button>
+          </div>
+        </div>
+      </article>
+    `).join("")
+    : '<div class="empty">No cakes found.</div>';
 }
 
-function filterAndRenderShop() {
-  const searchInput = $("searchInput");
-  const term = searchInput ? searchInput.value.trim().toLowerCase() : "";
-  const filtered = allProducts.filter(product =>
-    (currentCategory === "All" || product.category === currentCategory) &&
-    `${product.name || ""} ${product.description || ""}`.toLowerCase().includes(term)
-  );
+function renderCategoryLinks() {
+  const box = $("dynamicCategories");
+  if (!box) return;
+
+  box.innerHTML = allCategories.map(c => `
+    <a
+      class="category"
+      href="shop.html?category=${encodeURIComponent(c.name)}"
+    >
+      <span class="emoji">🎂</span>
+      <span>${escapeHTML(c.name)}</span>
+    </a>
+  `).join("");
+}
+
+function renderFilters() {
+  const box = $("dynamicFilters");
+  if (!box) return;
+
+  box.innerHTML = [
+    {name:"All"},
+    ...allCategories
+  ].map(c => `
+    <button
+      class="filter ${c.name === currentCategory ? "active" : ""}"
+      type="button"
+      data-filter="${escapeHTML(c.name)}"
+    >
+      ${escapeHTML(c.name)}
+    </button>
+  `).join("");
+}
+
+function filterShop() {
+  const term = ($("searchInput")?.value || "")
+    .trim()
+    .toLowerCase();
+
+  const filtered = allProducts.filter(p => {
+    const categoryMatch =
+      currentCategory === "All" ||
+      p.category === currentCategory;
+
+    const searchMatch =
+      `${p.name || ""} ${p.description || ""}`
+        .toLowerCase()
+        .includes(term);
+
+    return categoryMatch && searchMatch;
+  });
+
   renderProductCards(filtered, "productsGrid");
 }
 
-function setCategory(category) {
-  currentCategory = category;
-  document.querySelectorAll(".filter").forEach(btn => {
-    btn.classList.toggle("active", btn.dataset.filter === category);
-  });
-  filterAndRenderShop();
-}
-
-async function initStore() {
+async function init() {
   initSharedUI();
-  allProducts = await fetchProducts();
 
-  // If on Home Page (featuredGrid exists)
+  try {
+    [allProducts, allCategories] = await Promise.all([
+      fetchProducts(),
+      fetchCategories()
+    ]);
+  } catch (e) {
+    console.error(e);
+    allProducts = [];
+    allCategories = [];
+  }
+
+  renderCategoryLinks();
+  renderFilters();
+
   if ($("featuredGrid")) {
-    renderProductCards(allProducts.slice(0, 3), "featuredGrid");
+    renderProductCards(
+      allProducts.slice(0, 3),
+      "featuredGrid"
+    );
   }
 
-  // If on Shop Page (productsGrid exists)
   if ($("productsGrid")) {
-    const params = new URLSearchParams(window.location.search);
-    const catParam = params.get("category");
-    if (catParam) {
-      currentCategory = catParam;
-      document.querySelectorAll(".filter").forEach(btn => {
-        btn.classList.toggle("active", btn.dataset.filter === catParam);
-      });
+    const wanted =
+      new URLSearchParams(location.search).get("category");
+
+    if (wanted && allCategories.some(c => c.name === wanted)) {
+      currentCategory = wanted;
     }
-    filterAndRenderShop();
+
+    renderFilters();
+    filterShop();
+
+    $("searchInput")?.addEventListener("input", filterShop);
+
+    $("dynamicFilters")?.addEventListener("click", e => {
+      const b = e.target.closest("[data-filter]");
+      if (!b) return;
+
+      currentCategory = b.dataset.filter;
+      renderFilters();
+      filterShop();
+    });
   }
 
-  const searchInput = $("searchInput");
-  if (searchInput) {
-    searchInput.addEventListener("input", filterAndRenderShop);
-  }
+  document.body.addEventListener("click", e => {
+    const b = e.target.closest("[data-add]");
+    if (!b) return;
 
-  document.querySelectorAll("[data-filter]").forEach(btn => {
-    btn.addEventListener("click", () => setCategory(btn.dataset.filter));
-  });
+    const product = allProducts.find(
+      x => x.id === b.dataset.add
+    );
 
-  // Event delegation for "+ Add" buttons across Home & Shop grids
-  document.body.addEventListener("click", event => {
-    const btn = event.target.closest("[data-add]");
-    if (btn) {
-      const product = allProducts.find(item => item.id === btn.dataset.add);
-      if (product) addToCart(product);
-    }
+    if (product) addToCart(product);
   });
 }
 
-initStore();
+init();

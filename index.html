@@ -1,155 +1,236 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#fff9f4">
-  <meta name="description" content="Order freshly baked birthday, wedding and custom cakes from Cake Bliss.">
-  <title>Cake Bliss | Home - Premium Freshly Baked Cakes</title>
+  <title>Home | Cake Bliss</title>
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+
   <link rel="stylesheet" href="style.css">
   <script type="module" src="store.js"></script>
 </head>
+
 <body>
-  <header class="site-header">
-    <div class="container nav">
-      <a href="index.html" class="logo">Cake <span>Bliss.</span></a>
-      <nav class="navlinks" id="navLinks" aria-label="Main navigation">
-        <a href="index.html" class="active">Home</a>
-        <a href="shop.html">Shop Cakes</a>
-        <a href="about.html">About Us</a>
-        <a href="contact.html">Contact</a>
-      </nav>
-      <div class="nav-actions">
-        <button class="cart-btn" id="cartOpenBtn" type="button">🛒 Cart (<span id="cartCount">0</span>)</button>
-        <button class="btn primary order-now" id="orderNowBtn" type="button">Order Now</button>
-        <button class="menu-btn" id="menuToggle" type="button" aria-label="Open menu" aria-expanded="false">☰</button>
-      </div>
+
+<header class="site-header">
+  <div class="container nav">
+    <a href="index.html" class="logo">Cake <span>Bliss.</span></a>
+
+    <nav class="navlinks" id="navLinks">
+      <a href="index.html">Home</a>
+      <a href="shop.html">Shop Cakes</a>
+      <a href="about.html">About Us</a>
+      <a href="contact.html">Contact</a>
+    </nav>
+
+    <div class="nav-actions">
+      <button class="cart-btn" id="cartOpenBtn" type="button">
+        🛒 Cart (<span id="cartCount">0</span>)
+      </button>
+
+      <button class="btn primary order-now" id="orderNowBtn" type="button">
+        Order Now
+      </button>
+
+      <button class="menu-btn" id="menuToggle" type="button" aria-label="Open menu">
+        ☰
+      </button>
     </div>
-  </header>
+  </div>
+</header>
 
-  <main>
-    <section class="hero">
-      <div class="container hero-grid">
-        <div class="hero-copy">
-          <div class="eyebrow">Freshly Baked With Love</div>
-          <h1>Make Every<br>Moment <span>Sweet.</span></h1>
-          <p>Celebrate life's sweetest moments with freshly baked cakes, beautiful designs and delicious flavours in every bite.</p>
-          <div class="hero-actions">
-            <a href="shop.html" class="btn primary">Explore Cakes <span>→</span></a>
-            <a href="about.html" class="btn secondary">Our Story</a>
-          </div>
-        </div>
-        <div class="hero-image">
-          <img src="https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=1000" alt="Decorated chocolate celebration cake">
-          <div class="hero-tag">♡ Made With Love</div>
+<main>
+
+  <!-- HERO SECTION -->
+  <section class="hero">
+    <div class="container hero-grid">
+
+      <div class="hero-copy">
+        <div class="eyebrow">Freshly Baked With Love</div>
+
+        <h1>
+          Make Every<br>
+          Moment <span>Sweet.</span>
+        </h1>
+
+        <p>
+          Celebrate life's sweetest moments with freshly baked cakes,
+          beautiful designs and delicious flavours in every bite.
+        </p>
+
+        <div class="hero-actions">
+          <a href="shop.html" class="btn primary">Explore Cakes →</a>
+          <a href="about.html" class="btn secondary">Our Story</a>
         </div>
       </div>
-    </section>
 
-    <section class="section">
-      <div class="container">
-        <div class="section-heading">
-          <div class="eyebrow">Browse Collection</div>
-          <h2>What Are You Craving?</h2>
-          <p>Find the perfect cake for every celebration.</p>
-        </div>
-        <div class="categories">
-          <a class="category" href="shop.html?category=Birthday"><span class="emoji">🎂</span><span>Birthday Cakes</span></a>
-          <a class="category" href="shop.html?category=Chocolate"><span class="emoji">🍫</span><span>Chocolate Cakes</span></a>
-          <a class="category" href="shop.html?category=Wedding"><span class="emoji">💍</span><span>Wedding Cakes</span></a>
-          <a class="category" href="shop.html?category=Custom"><span class="emoji">🎀</span><span>Custom Cakes</span></a>
-        </div>
+      <div class="hero-image">
+        <img
+          src="https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=1000"
+          alt="Decorated chocolate celebration cake"
+        >
+        <div class="hero-tag">♡ Made With Love</div>
       </div>
-    </section>
 
-    <section class="section shop-section">
-      <div class="container">
-        <div class="section-heading">
-          <div class="eyebrow">Customer Favourites</div>
-          <h2>Popular Cakes</h2>
-          <p>A taste of our most loved creations.</p>
-        </div>
-        <div class="products" id="featuredGrid"><div class="empty">Loading delicious cakes...</div></div>
-        <div class="center-cta">
-          <a href="shop.html" class="btn primary">View Full Menu →</a>
-        </div>
-      </div>
-    </section>
+    </div>
+  </section>
 
-    <section class="section">
-      <div class="container banner">
-        <div>
-          <div class="eyebrow">Special Moments</div>
-          <h2>A Cake For Every Celebration</h2>
-          <p>Want a custom theme or flavour? Let's bake your dream cake together.</p>
-        </div>
-        <a href="contact.html" class="btn primary">Order Custom Cake →</a>
-      </div>
-    </section>
-  </main>
-
-  <footer>
+  <!-- CATEGORIES -->
+  <section class="section">
     <div class="container">
-      <div class="footer-grid">
-        <div>
-          <div class="logo footer-logo">Cake <span>Bliss.</span></div>
-          <p>Making your celebrations sweeter, one cake at a time.</p>
-        </div>
-        <div>
-          <h3>Quick Links</h3>
-          <p>
-            <a href="index.html">Home</a><br>
-            <a href="shop.html">Shop Cakes</a><br>
-            <a href="about.html">About Us</a><br>
-            <a href="contact.html">Contact Us</a>
-          </p>
-        </div>
-        <div>
-          <h3>Contact Us</h3>
-          <p>
-            WhatsApp: <a id="footerWhatsapp" href="contact.html" target="_blank" rel="noopener">Message Us</a><br>
-            Pakistan<br>
-            Freshly baked with love ♡
-          </p>
-        </div>
+      <div class="section-heading">
+        <div class="eyebrow">Browse Collection</div>
+        <h2>What Are You Craving?</h2>
+        <p>Find the perfect cake for every celebration.</p>
       </div>
-      <div class="footer-bottom">
-        © <span id="year"></span> Cake Bliss. All Rights Reserved.
-        <a class="admin-link" href="admin.html">Admin Login</a>
+
+      <div class="categories" id="dynamicCategories"></div>
+    </div>
+  </section>
+
+  <!-- FEATURED PRODUCTS -->
+  <section class="section shop-section">
+    <div class="container">
+      <div class="section-heading">
+        <div class="eyebrow">Customer Favourites</div>
+        <h2>Popular Cakes</h2>
+      </div>
+
+      <div class="products" id="featuredGrid">
+        <div class="empty">Loading delicious cakes...</div>
+      </div>
+
+      <div class="center-cta">
+        <a href="shop.html" class="btn primary">View Full Menu →</a>
       </div>
     </div>
-  </footer>
+  </section>
 
-  <!-- Cart Modal -->
-  <div class="modal" id="cartModal" aria-hidden="true">
-    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="cartTitle">
-      <button class="close" type="button" data-close="cartModal" aria-label="Close">×</button>
-      <h2 id="cartTitle">Your Shopping Cart 🛒</h2>
-      <div id="cartItems"></div>
-      <div class="total"><span>Total</span><span id="cartTotal">Rs. 0</span></div>
-      <button class="btn primary full" id="checkoutOpenBtn" type="button">Proceed to Checkout →</button>
+  <!-- CUSTOM CAKE BANNER -->
+  <section class="section">
+    <div class="container banner">
+      <div>
+        <div class="eyebrow">Special Moments</div>
+        <h2>A Cake For Every Celebration</h2>
+        <p>
+          Want a custom theme or flavour?
+          Let's bake your dream cake together.
+        </p>
+      </div>
+
+      <a href="contact.html" class="btn primary">
+        Order Custom Cake →
+      </a>
     </div>
-  </div>
+  </section>
 
-  <!-- Checkout Modal -->
-  <div class="modal" id="checkoutModal" aria-hidden="true">
-    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="checkoutTitle">
-      <button class="close" type="button" data-close="checkoutModal" aria-label="Close">×</button>
-      <h2 id="checkoutTitle">Complete Your Order ♡</h2>
-      <form id="checkoutForm">
-        <div class="field"><label for="customerName">Full Name *</label><input id="customerName" autocomplete="name" required maxlength="100"></div>
-        <div class="field"><label for="customerPhone">WhatsApp / Phone Number *</label><input id="customerPhone" type="tel" autocomplete="tel" required maxlength="25"></div>
-        <div class="field"><label for="customerAddress">Delivery Address *</label><textarea id="customerAddress" autocomplete="street-address" required maxlength="500"></textarea></div>
-        <div class="field"><label for="deliveryDate">Delivery Date</label><input id="deliveryDate" type="date"></div>
-        <div class="field"><label for="orderNotes">Order Notes</label><textarea id="orderNotes" maxlength="500" placeholder="Cake message, flavour, size, etc."></textarea></div>
-        <button class="btn primary full" type="submit">Place Order & Continue to WhatsApp</button>
-      </form>
+</main>
+
+<!-- FOOTER -->
+<footer>
+  <div class="container">
+
+    <div class="footer-grid">
+      <div>
+        <div class="logo footer-logo">Cake <span>Bliss.</span></div>
+        <p>Making your celebrations sweeter, one cake at a time.</p>
+      </div>
+
+      <div>
+        <h3>Quick Links</h3>
+        <p>
+          <a href="index.html">Home</a><br>
+          <a href="shop.html">Shop Cakes</a><br>
+          <a href="about.html">About Us</a><br>
+          <a href="contact.html">Contact Us</a>
+        </p>
+      </div>
+
+      <div>
+        <h3>Contact Us</h3>
+        <p>
+          WhatsApp:
+          <a id="footerWhatsapp" href="contact.html">Message Us</a><br>
+          Pakistan<br>
+          Freshly baked with love ♡
+        </p>
+      </div>
     </div>
-  </div>
 
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <div class="footer-bottom">
+      © <span id="year"></span> Cake Bliss. All Rights Reserved.
+      <a class="admin-link" href="admin.html">Admin Login</a>
+    </div>
+
+  </div>
+</footer>
+
+<!-- CART MODAL -->
+<div class="modal" id="cartModal" aria-hidden="true">
+  <div class="modal-box" role="dialog" aria-modal="true">
+    <button class="close" type="button" data-close="cartModal">×</button>
+
+    <h2>Your Shopping Cart 🛒</h2>
+
+    <div id="cartItems"></div>
+
+    <div class="total">
+      <span>Total</span>
+      <span id="cartTotal">Rs. 0</span>
+    </div>
+
+    <button class="btn primary full" id="checkoutOpenBtn" type="button">
+      Proceed to Checkout →
+    </button>
+  </div>
+</div>
+
+<!-- CHECKOUT MODAL -->
+<div class="modal" id="checkoutModal" aria-hidden="true">
+  <div class="modal-box" role="dialog" aria-modal="true">
+    <button class="close" type="button" data-close="checkoutModal">×</button>
+
+    <h2>Complete Your Order ♡</h2>
+
+    <form id="checkoutForm">
+      <div class="field">
+        <label for="customerName">Full Name *</label>
+        <input id="customerName" required maxlength="100">
+      </div>
+
+      <div class="field">
+        <label for="customerPhone">WhatsApp / Phone Number *</label>
+        <input id="customerPhone" type="tel" required maxlength="25">
+      </div>
+
+      <div class="field">
+        <label for="customerAddress">Delivery Address *</label>
+        <textarea id="customerAddress" required maxlength="500"></textarea>
+      </div>
+
+      <div class="field">
+        <label for="deliveryDate">Delivery Date</label>
+        <input id="deliveryDate" type="date">
+      </div>
+
+      <div class="field">
+        <label for="orderNotes">Order Notes</label>
+        <textarea id="orderNotes" maxlength="500"></textarea>
+      </div>
+
+      <button class="btn primary full" type="submit">
+        Place Order & Continue to WhatsApp
+      </button>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
 </body>
 </html>

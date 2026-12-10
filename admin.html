@@ -1,94 +1,191 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#fff9f4">
-  <meta name="description" content="Cake Bliss Store Management Dashboard">
   <title>Admin Dashboard | Cake Bliss</title>
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+
   <link rel="stylesheet" href="style.css">
   <script type="module" src="admin.js"></script>
 </head>
+
 <body>
-  <header class="site-header">
-    <div class="container nav">
-      <a href="index.html" class="logo">Cake <span>Bliss.</span> <small class="admin-badge">Admin</small></a>
-      <div class="nav-actions">
-        <a href="index.html" class="btn secondary">← Back to Store</a>
+<header class="site-header">
+  <div class="container nav">
+    <a href="index.html" class="logo">
+      Cake <span>Bliss.</span>
+      <small class="admin-badge">Admin</small>
+    </a>
+
+    <div class="nav-actions">
+      <a href="index.html" class="btn secondary">← Back to Store</a>
+    </div>
+  </div>
+</header>
+
+<main class="admin-panel">
+
+  <!-- ADMIN LOGIN -->
+  <section id="adminLoginSection" class="container admin-login-wrap">
+    <div class="admin-card login-card">
+      <div class="eyebrow">Authorized Access Only</div>
+      <h1>Admin Login</h1>
+      <p class="muted-text">
+        Sign in with your authorized administrator email.
+      </p>
+
+      <form id="loginForm">
+        <div class="field">
+          <label for="adminEmail">Email Address</label>
+          <input
+            id="adminEmail"
+            type="email"
+            autocomplete="username"
+            required
+          >
+        </div>
+
+        <div class="field">
+          <label for="adminPassword">Password</label>
+          <input
+            id="adminPassword"
+            type="password"
+            autocomplete="current-password"
+            required
+          >
+        </div>
+
+        <button class="btn primary full" type="submit">
+          Login to Dashboard
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ADMIN DASHBOARD -->
+  <section id="adminDashboardSection" class="container" hidden>
+
+    <div class="admin-heading">
+      <div>
+        <div class="eyebrow">Store Management</div>
+        <h1>Cake Bliss Dashboard</h1>
+      </div>
+
+      <div class="admin-actions">
+        <a class="btn secondary" href="shop.html">View Live Shop</a>
+        <button class="btn primary" id="logoutBtn" type="button">
+          Logout
+        </button>
       </div>
     </div>
-  </header>
 
-  <main class="admin-panel">
-    <!-- Admin Login Section -->
-    <section id="adminLoginSection" class="container admin-login-wrap">
-      <div class="admin-card login-card">
-        <div class="eyebrow">Authorized Access Only</div>
-        <h1>Admin Login</h1>
-        <p class="muted-text" style="margin-bottom: 20px;">Sign in with your authorized Cake Bliss administrator email.</p>
-        <form id="loginForm">
-          <div class="field"><label for="adminEmail">Email Address</label><input id="adminEmail" type="email" autocomplete="username" required></div>
-          <div class="field"><label for="adminPassword">Password</label><input id="adminPassword" type="password" autocomplete="current-password" required></div>
-          <button class="btn primary full" type="submit">Login to Dashboard</button>
-        </form>
-      </div>
-    </section>
+    <!-- CATEGORY MANAGER -->
+    <div class="admin-card">
+      <h2>Manage Categories</h2>
 
-    <!-- Admin Dashboard Section -->
-    <section id="adminDashboardSection" class="container" hidden>
-      <div class="admin-heading">
-        <div>
-          <div class="eyebrow">Store Management</div>
-          <h1>Cake Bliss Dashboard</h1>
+      <form id="categoryForm" class="admin-form">
+        <div class="field">
+          <label for="categoryName">New Category Name</label>
+          <input
+            id="categoryName"
+            maxlength="50"
+            placeholder="e.g. Anniversary"
+            required
+          >
         </div>
-        <div class="admin-actions">
-          <a class="btn secondary" href="shop.html">View Live Shop</a>
-          <button class="btn primary" id="logoutBtn" type="button">Logout</button>
-        </div>
-      </div>
 
-      <div class="admin-card">
-        <h2>Add New Cake</h2>
-        <form id="productForm" class="admin-form">
-          <div class="field"><label for="pName">Cake Name</label><input id="pName" maxlength="90" required></div>
-          <div class="field"><label for="pPrice">Price (PKR)</label><input id="pPrice" type="number" min="1" step="1" required></div>
-          <div class="field"><label for="pCategory">Category</label>
-            <select id="pCategory">
-              <option>Birthday</option>
-              <option>Chocolate</option>
-              <option>Wedding</option>
-              <option>Custom</option>
-            </select>
-          </div>
-          <div class="field"><label for="pImage">Image URL (public HTTPS link)</label><input id="pImage" type="url" placeholder="https://example.com/cake.jpg" required></div>
-          <div class="field field-wide"><label for="pDescription">Description</label><textarea id="pDescription" maxlength="300"></textarea></div>
-          <button class="btn primary" type="submit">Save Cake</button>
-        </form>
-      </div>
+        <button class="btn primary" type="submit">
+          Create Category
+        </button>
+      </form>
 
-      <div class="admin-card">
-        <h2>Manage Products</h2>
-        <div id="adminProducts">Loading...</div>
-      </div>
+      <p class="muted-text" style="margin:8px 0 14px">
+        A category can only be deleted when no product is using it.
+      </p>
 
-      <div class="admin-card">
-        <h2>Customer Orders</h2>
-        <div id="adminOrders">Loading...</div>
-      </div>
-    </section>
-  </main>
-
-  <footer>
-    <div class="container">
-      <div class="footer-bottom" style="border-top:none;margin-top:0;">
-        © <span id="year"></span> Cake Bliss Store Management Panel.
-      </div>
+      <div id="adminCategories">Loading...</div>
     </div>
-  </footer>
 
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <!-- ADD CAKE -->
+    <div class="admin-card">
+      <h2>Add New Cake</h2>
+
+      <form id="productForm" class="admin-form">
+
+        <div class="field">
+          <label for="pName">Cake Name</label>
+          <input id="pName" maxlength="90" required>
+        </div>
+
+        <div class="field">
+          <label for="pPrice">Price (PKR)</label>
+          <input
+            id="pPrice"
+            type="number"
+            min="1"
+            step="1"
+            required
+          >
+        </div>
+
+        <div class="field">
+          <label for="pCategory">Category</label>
+          <select id="pCategory" required>
+            <option value="">Create a category first</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="pImageFile">Cake Image (Cloudinary)</label>
+          <input
+            id="pImageFile"
+            type="file"
+            accept="image/*"
+            required
+          >
+        </div>
+
+        <div class="field field-wide">
+          <label for="pDescription">Description</label>
+          <textarea id="pDescription" maxlength="300"></textarea>
+        </div>
+
+        <button class="btn primary" id="saveCakeBtn" type="submit">
+          Save Cake
+        </button>
+      </form>
+    </div>
+
+    <!-- PRODUCTS -->
+    <div class="admin-card">
+      <h2>Manage Products</h2>
+      <div id="adminProducts">Loading...</div>
+    </div>
+
+    <!-- ORDERS -->
+    <div class="admin-card">
+      <h2>Customer Orders</h2>
+      <div id="adminOrders">Loading...</div>
+    </div>
+
+  </section>
+</main>
+
+<footer>
+  <div class="container">
+    <div class="footer-bottom" style="border-top:none;margin-top:0">
+      © <span id="year"></span> Cake Bliss Store Management Panel.
+    </div>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
 </body>
 </html>

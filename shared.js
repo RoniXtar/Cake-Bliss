@@ -1,5 +1,8 @@
+
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import { getFirestore, collection, getDocs, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import {
+  getFirestore, collection, getDocs, addDoc, serverTimestamp
+} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 import { getAuth } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import { firebaseConfig, WHATSAPP_NUMBER } from "./firebase-config.js";
 
@@ -7,54 +10,77 @@ export const $ = id => document.getElementById(id);
 export const money = amount => "Rs. " + Number(amount || 0).toLocaleString("en-PK");
 
 export const demoProducts = [
-  {id:"demo1",name:"Chocolate Dream Cake",price:2200,category:"Chocolate",description:"Rich chocolate layers with smooth creamy frosting.",image:"https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=700"},
-  {id:"demo2",name:"Pink Birthday Cake",price:2800,category:"Birthday",description:"A beautiful pink cake for your special day.",image:"https://images.unsplash.com/photo-1535141192574-5d4897c12636?w=700"},
-  {id:"demo3",name:"Strawberry Delight",price:2500,category:"Birthday",description:"Fresh strawberry flavour with delicious cream.",image:"https://images.unsplash.com/photo-1565958011703-44f9829ba187?w=700"},
-  {id:"demo4",name:"Wedding Elegance",price:6500,category:"Wedding",description:"Elegant cake for your beautiful celebration.",image:"https://images.unsplash.com/photo-1525257831700-183b9b8beaf0?w=700"},
-  {id:"demo5",name:"Classic Vanilla",price:1800,category:"Custom",description:"Soft vanilla sponge with a creamy finish.",image:"https://images.unsplash.com/photo-1464349095431-e9a21285b5f3?w=700"},
-  {id:"demo6",name:"Chocolate Fantasy",price:3200,category:"Chocolate",description:"A rich chocolate cake for chocolate lovers.",image:"https://images.unsplash.com/photo-1606313564200-e75d5e30476c?w=700"}
+  {
+    id:"demo1",
+    name:"Chocolate Dream Cake",
+    price:2200,
+    category:"Chocolate",
+    description:"Rich chocolate layers with smooth creamy frosting.",
+    image:"https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=700"
+  },
+  {
+    id:"demo2",
+    name:"Pink Birthday Cake",
+    price:2800,
+    category:"Birthday",
+    description:"A beautiful pink cake for your special day.",
+    image:"https://images.unsplash.com/photo-1535141192574-5d4897c12636?w=700"
+  },
+  {
+    id:"demo3",
+    name:"Strawberry Delight",
+    price:2500,
+    category:"Birthday",
+    description:"Fresh strawberry flavour with delicious cream.",
+    image:"https://images.unsplash.com/photo-1565958011703-44f9829ba187?w=700"
+  }
 ];
 
-export let db = null;
-export let auth = null;
-export let firebaseReady = false;
-
-function validFirebaseConfig() {
-  return firebaseConfig.apiKey && !firebaseConfig.apiKey.includes("YOUR_") &&
-    firebaseConfig.projectId && !firebaseConfig.projectId.includes("YOUR_");
-}
+export let db = null, auth = null, firebaseReady = false;
 
 try {
-  if (validFirebaseConfig()) {
+  if (firebaseConfig.apiKey && !firebaseConfig.apiKey.includes("PASTE_") && firebaseConfig.projectId) {
     const app = initializeApp(firebaseConfig);
     db = getFirestore(app);
     auth = getAuth(app);
     firebaseReady = true;
   }
-} catch (error) {
-  console.error("Firebase initialization failed:", error);
-  firebaseReady = false;
+} catch (e) {
+  console.error("Firebase initialization failed:", e);
 }
 
 export function escapeHTML(value) {
-  return String(value ?? "").replace(/[&<>"']/g, char => ({
-    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
-  })[char]);
+  return String(value ?? "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  })[c]);
 }
 
 let toastTimer;
+
 export function notify(message) {
-  const toast = $("toast");
-  if (!toast) return;
-  toast.textContent = message;
-  toast.classList.add("show");
+  const el = $("toast");
+  if (!el) {
+    alert(message);
+    return;
+  }
+
+  el.textContent = message;
+  el.classList.add("show");
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => toast.classList.remove("show"), 2800);
+
+  toastTimer = setTimeout(() => {
+    el.classList.remove("show");
+  }, 3000);
 }
 
 export function openModal(id) {
   const el = $(id);
   if (!el) return;
+
   el.classList.add("show");
   el.setAttribute("aria-hidden", "false");
 }
@@ -62,168 +88,235 @@ export function openModal(id) {
 export function closeModal(id) {
   const el = $(id);
   if (!el) return;
+
   el.classList.remove("show");
   el.setAttribute("aria-hidden", "true");
 }
 
 export function closeAllModals() {
-  document.querySelectorAll(".modal.show").forEach(modal => closeModal(modal.id));
+  document.querySelectorAll(".modal.show").forEach(m => closeModal(m.id));
 }
 
-// Cart Management
-let cart = readCart();
+let cart = [];
 
-function readCart() {
-  try {
-    const saved = JSON.parse(localStorage.getItem("cakeBlissCart") || "[]");
-    return Array.isArray(saved) ? saved.filter(x => x && typeof x.id === "string" && Number(x.qty) > 0) : [];
-  } catch { return []; }
-}
+try {
+  const saved = JSON.parse(localStorage.getItem("cakeBlissCart") || "[]");
+
+  cart = Array.isArray(saved)
+    ? saved.filter(x => x && typeof x.id === "string" && Number(x.qty) > 0)
+    : [];
+} catch {}
 
 export function saveCart() {
   localStorage.setItem("cakeBlissCart", JSON.stringify(cart));
-  const countEl = $("cartCount");
-  if (countEl) {
-    countEl.textContent = cart.reduce((sum, item) => sum + Number(item.qty || 0), 0);
+
+  const el = $("cartCount");
+
+  if (el) {
+    el.textContent = cart.reduce((n, x) => n + Number(x.qty || 0), 0);
   }
 }
 
 export function addToCart(product) {
   if (!product) return;
-  const existing = cart.find(item => item.id === product.id);
-  if (existing) existing.qty += 1;
-  else cart.push({...product, qty: 1});
+
+  const old = cart.find(x => x.id === product.id);
+
+  if (old) {
+    old.qty++;
+  } else {
+    cart.push({...product, qty:1});
+  }
+
   saveCart();
   notify(`${product.name} added to cart!`);
 }
 
 export function changeQty(id, amount) {
-  const item = cart.find(product => product.id === id);
+  const item = cart.find(x => x.id === id);
+
   if (!item) return;
+
   item.qty += amount;
-  if (item.qty <= 0) cart = cart.filter(product => product.id !== id);
+
+  if (item.qty <= 0) {
+    cart = cart.filter(x => x.id !== id);
+  }
+
   saveCart();
   renderCart();
 }
 
 export function renderCart() {
-  const itemsEl = $("cartItems");
-  const totalEl = $("cartTotal");
-  if (!itemsEl || !totalEl) return;
+  const list = $("cartItems");
+  const total = $("cartTotal");
 
-  itemsEl.innerHTML = cart.length ? cart.map(item => `
-    <div class="cart-item">
-      <img src="${escapeHTML(item.image)}" alt="${escapeHTML(item.name)}">
-      <div class="cart-item-info">
-        <b>${escapeHTML(item.name)}</b><div>${money(item.price)}</div>
-        <div class="qty">
-          <button type="button" data-qty="${escapeHTML(item.id)}" data-change="-1" aria-label="Decrease quantity">−</button>
-          <span>${Number(item.qty)}</span>
-          <button type="button" data-qty="${escapeHTML(item.id)}" data-change="1" aria-label="Increase quantity">+</button>
-          <button type="button" class="table-action" data-remove="${escapeHTML(item.id)}">Remove</button>
+  if (!list || !total) return;
+
+  list.innerHTML = cart.length
+    ? cart.map(x => `
+      <div class="cart-item">
+        <img src="${escapeHTML(x.image)}" alt="${escapeHTML(x.name)}">
+
+        <div class="cart-item-info">
+          <b>${escapeHTML(x.name)}</b>
+          <div>${money(x.price)}</div>
+
+          <div class="qty">
+            <button type="button" data-qty="${escapeHTML(x.id)}" data-change="-1">−</button>
+            <span>${Number(x.qty)}</span>
+            <button type="button" data-qty="${escapeHTML(x.id)}" data-change="1">+</button>
+            <button type="button" data-remove="${escapeHTML(x.id)}">Remove</button>
+          </div>
         </div>
       </div>
-    </div>`).join("") : '<div class="empty">Your cart is empty ♡</div>';
+    `).join("")
+    : '<div class="empty">Your cart is empty ♡</div>';
 
-  totalEl.textContent = money(cart.reduce((sum, item) => sum + Number(item.price) * Number(item.qty), 0));
+  total.textContent = money(
+    cart.reduce((s, x) => s + Number(x.price) * Number(x.qty), 0)
+  );
 }
 
 export async function fetchProducts() {
   if (!firebaseReady) return [...demoProducts];
-  try {
-    const snapshot = await getDocs(collection(db, "products"));
-    const onlineProducts = snapshot.docs.map(item => ({id: item.id, ...item.data()}));
-    return onlineProducts.length ? onlineProducts : [...demoProducts];
-  } catch (error) {
-    console.error("Product loading failed:", error);
-    notify("Online products could not load. Showing sample cakes.");
-    return [...demoProducts];
+
+  const snap = await getDocs(collection(db, "products"));
+
+  return snap.docs.map(d => ({
+    id: d.id,
+    ...d.data()
+  }));
+}
+
+export async function fetchCategories() {
+  if (!firebaseReady) {
+    return ["Birthday", "Chocolate", "Wedding", "Custom"]
+      .map(name => ({id:name, name}));
   }
+
+  const snap = await getDocs(collection(db, "categories"));
+
+  const cats = snap.docs.map(d => ({
+    id: d.id,
+    ...d.data()
+  }));
+
+  return cats.length
+    ? cats
+    : ["Birthday", "Chocolate", "Wedding", "Custom"]
+        .map(name => ({id:name, name}));
 }
 
 export function initSharedUI() {
-  const yearEl = $("year");
-  if (yearEl) yearEl.textContent = new Date().getFullYear();
+  const year = $("year");
 
-  const footerWa = $("footerWhatsapp");
-  if (footerWa && /^\d{10,15}$/.test(WHATSAPP_NUMBER)) {
-    footerWa.textContent = "+" + WHATSAPP_NUMBER;
-    footerWa.href = `https://wa.me/${WHATSAPP_NUMBER}`;
+  if (year) {
+    year.textContent = new Date().getFullYear();
+  }
+
+  const footer = $("footerWhatsapp");
+
+  if (footer && /^\d{10,15}$/.test(WHATSAPP_NUMBER)) {
+    footer.textContent = "+" + WHATSAPP_NUMBER;
+    footer.href = `https://wa.me/${WHATSAPP_NUMBER}`;
   }
 
   saveCart();
   renderCart();
 
-  // Mobile Menu
-  const menuToggle = $("menuToggle");
-  const navLinks = $("navLinks");
-  if (menuToggle && navLinks) {
-    menuToggle.addEventListener("click", () => {
-      const isOpen = navLinks.classList.toggle("open");
-      menuToggle.textContent = isOpen ? "✕" : "☰";
-      menuToggle.setAttribute("aria-expanded", String(isOpen));
+  const toggle = $("menuToggle");
+  const nav = $("navLinks");
+
+  if (toggle && nav) {
+    toggle.addEventListener("click", () => {
+      const open = nav.classList.toggle("open");
+
+      toggle.textContent = open ? "✕" : "☰";
+      toggle.setAttribute("aria-expanded", String(open));
     });
-    navLinks.addEventListener("click", event => {
-      if (event.target.closest("a")) {
-        navLinks.classList.remove("open");
-        menuToggle.textContent = "☰";
-        menuToggle.setAttribute("aria-expanded", "false");
+  }
+
+  if (nav && toggle) {
+    nav.addEventListener("click", e => {
+      if (e.target.closest("a")) {
+        nav.classList.remove("open");
+        toggle.textContent = "☰";
+        toggle.setAttribute("aria-expanded", "false");
       }
     });
   }
 
-  // Cart & Checkout Modal Triggers
-  const cartOpenBtn = $("cartOpenBtn");
-  const orderNowBtn = $("orderNowBtn");
-  const checkoutOpenBtn = $("checkoutOpenBtn");
+  if ($("cartOpenBtn")) {
+    $("cartOpenBtn").addEventListener("click", () => {
+      renderCart();
+      openModal("cartModal");
+    });
+  }
 
-  if (cartOpenBtn) cartOpenBtn.addEventListener("click", () => { renderCart(); openModal("cartModal"); });
-  if (orderNowBtn) orderNowBtn.addEventListener("click", () => { renderCart(); openModal("cartModal"); });
-  if (checkoutOpenBtn) {
-    checkoutOpenBtn.addEventListener("click", () => {
-      if (!cart.length) { notify("Your cart is empty!"); return; }
+  if ($("orderNowBtn")) {
+    $("orderNowBtn").addEventListener("click", () => {
+      renderCart();
+      openModal("cartModal");
+    });
+  }
+
+  if ($("checkoutOpenBtn")) {
+    $("checkoutOpenBtn").addEventListener("click", () => {
+      if (!cart.length) return notify("Your cart is empty!");
+
       closeModal("cartModal");
       openModal("checkoutModal");
     });
   }
 
-  const cartItemsEl = $("cartItems");
-  if (cartItemsEl) {
-    cartItemsEl.addEventListener("click", event => {
-      const qtyButton = event.target.closest("[data-qty]");
-      const removeButton = event.target.closest("[data-remove]");
-      if (qtyButton) changeQty(qtyButton.dataset.qty, Number(qtyButton.dataset.change));
-      if (removeButton) {
-        cart = cart.filter(item => item.id !== removeButton.dataset.remove);
+  if ($("cartItems")) {
+    $("cartItems").addEventListener("click", e => {
+      const q = e.target.closest("[data-qty]");
+      const r = e.target.closest("[data-remove]");
+
+      if (q) {
+        changeQty(q.dataset.qty, Number(q.dataset.change));
+      }
+
+      if (r) {
+        cart = cart.filter(x => x.id !== r.dataset.remove);
         saveCart();
         renderCart();
       }
     });
   }
 
-  // Close Modals
-  document.querySelectorAll("[data-close]").forEach(button => {
-    button.addEventListener("click", () => closeModal(button.dataset.close));
-  });
-  document.querySelectorAll(".modal").forEach(modal => {
-    modal.addEventListener("click", event => {
-      if (event.target === modal) closeModal(modal.id);
-    });
-  });
-  document.addEventListener("keydown", event => {
-    if (event.key === "Escape") closeAllModals();
+  document.querySelectorAll("[data-close]").forEach(b => {
+    b.addEventListener("click", () => closeModal(b.dataset.close));
   });
 
-  // Checkout Submission
-  const checkoutForm = $("checkoutForm");
-  if (checkoutForm) {
-    checkoutForm.addEventListener("submit", async event => {
-      event.preventDefault();
-      if (!cart.length) { notify("Your cart is empty."); return; }
+  document.querySelectorAll(".modal").forEach(m => {
+    m.addEventListener("click", e => {
+      if (e.target === m) closeModal(m.id);
+    });
+  });
+
+  document.addEventListener("keydown", e => {
+    if (e.key === "Escape") closeAllModals();
+  });
+
+  const form = $("checkoutForm");
+
+  if (form) {
+    form.addEventListener("submit", async e => {
+      e.preventDefault();
+
+      if (!cart.length) return notify("Your cart is empty.");
+
       if (!/^\d{10,15}$/.test(WHATSAPP_NUMBER)) {
-        notify("Please set your correct WhatsApp number in firebase-config.js.");
-        return;
+        return notify("Set your WhatsApp number in firebase-config.js.");
       }
+
+      if (!firebaseReady) {
+        return notify("Firebase is not configured. Order cannot be saved online.");
+      }
+
       const customer = {
         name: $("customerName").value.trim(),
         phone: $("customerPhone").value.trim(),
@@ -231,44 +324,56 @@ export function initSharedUI() {
         deliveryDate: $("deliveryDate").value,
         notes: $("orderNotes").value.trim()
       };
-      const items = cart.map(item => ({productId: item.id, name: item.name, price: Number(item.price), qty: Number(item.qty)}));
-      const total = items.reduce((sum, item) => sum + item.price * item.qty, 0);
-      const order = {customer, items, total, currency: "PKR", status: "New", createdAt: serverTimestamp()};
-      let orderId = "LOCAL-" + Date.now();
 
-      if (firebaseReady) {
-        try {
-          const result = await addDoc(collection(db, "orders"), order);
-          orderId = result.id;
-        } catch (error) {
-          console.error("Order save failed:", error);
-          notify("Order was not saved online. Please try again or contact the store.");
-          return;
-        }
-      } else {
-        notify("Firebase is not configured. Sending order to WhatsApp.");
+      const items = cart.map(x => ({
+        productId: x.id,
+        name: x.name,
+        price: Number(x.price),
+        qty: Number(x.qty)
+      }));
+
+      const total = items.reduce((s, x) => s + x.price * x.qty, 0);
+
+      try {
+        const saved = await addDoc(collection(db, "orders"), {
+          customer,
+          items,
+          total,
+          currency: "PKR",
+          status: "New",
+          createdAt: serverTimestamp()
+        });
+
+        const lines = [
+          "*NEW ORDER - CAKE BLISS*",
+          `Order: ${saved.id}`,
+          `Name: ${customer.name}`,
+          `Phone: ${customer.phone}`,
+          `Address: ${customer.address}`,
+          `Delivery: ${customer.deliveryDate || "Not specified"}`,
+          "",
+          ...items.map(x => `${x.name} x ${x.qty} = ${money(x.price * x.qty)}`),
+          "",
+          `Total: ${money(total)}`,
+          `Notes: ${customer.notes || "None"}`
+        ];
+
+        window.open(
+          `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(lines.join("\n"))}`,
+          "_blank",
+          "noopener,noreferrer"
+        );
+
+        cart = [];
+        saveCart();
+        closeModal("checkoutModal");
+        form.reset();
+        notify("Order saved. WhatsApp opened.");
+
+      } catch (err) {
+        console.error(err);
+        notify("Order could not be saved. Check Firestore rules.");
       }
-
-      const lines = [
-        "*NEW ORDER - CAKE BLISS*",
-        `Order: ${orderId}`,
-        `Name: ${customer.name}`,
-        `Phone: ${customer.phone}`,
-        `Address: ${customer.address}`,
-        `Delivery: ${customer.deliveryDate || "Not specified"}`,
-        "",
-        ...items.map(item => `${item.name} x ${item.qty} = ${money(item.price * item.qty)}`),
-        "",
-        `Total: ${money(total)}`,
-        `Notes: ${customer.notes || "None"}`
-      ];
-      const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(lines.join("\n"))}`;
-      window.open(whatsappUrl, "_blank", "noopener,noreferrer");
-      cart = [];
-      saveCart();
-      closeModal("checkoutModal");
-      checkoutForm.reset();
-      notify("Order details prepared for WhatsApp.");
     });
   }
 }
